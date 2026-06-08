@@ -80,10 +80,9 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
     ctaEl.href = work.url || '#';
     ctaEl.style.display = work.url ? '' : 'none';
 
-    // Gallery — all images as vertical 1:1 list
+    // Gallery — all images as a vertical 1:1 list
     galleryEl.innerHTML = '';
-    var images = (work.images || []);
-    images.forEach(function (src) {
+    (work.images || []).forEach(function (src) {
       var img = document.createElement('img');
       img.src = src;
       img.alt = isEn ? work.title : work.titleEs;
@@ -176,20 +175,21 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
     display: none;
   }
 
-  /* ── Inner: 3-column layout ────────────────────────────────────────── */
+  /* ── Inner: absolute containing block ─────────────────────────────── */
   .modal-inner {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 280px 1fr 80px;
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    inset: 0;
     background: linear-gradient(160deg, #2b2b2b 0%, #1a1a1a 100%);
-    overflow: hidden;
   }
 
-  /* ── Col 1: Info panel ─────────────────────────────────────────────── */
+  /* ── Col 1: Info panel — pinned left, independent scroll ───────────── */
   .modal-panel {
-    padding: 2.5rem 2rem 2.5rem;
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 280px;
+    padding: 2.5rem 2rem;
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
@@ -244,8 +244,13 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
     margin: 0;
   }
 
-  /* ── Col 2: Vertical image list, centered ─────────────────────────── */
+  /* ── Col 2: Gallery — only scrolling zone, images centered ─────────── */
   .modal-gallery {
+    position: absolute;
+    left: 280px;
+    right: 80px;
+    top: 0;
+    bottom: 0;
     overflow-y: auto;
     padding: 2.5rem 2rem;
     display: flex;
@@ -263,8 +268,13 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
     flex-shrink: 0;
   }
 
-  /* ── Col 3: Close column ───────────────────────────────────────────── */
+  /* ── Col 3: Close — pinned right ───────────────────────────────────── */
   .modal-close-col {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 80px;
     display: flex;
     align-items: flex-start;
     justify-content: center;
