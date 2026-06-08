@@ -88,26 +88,41 @@ const isEn = locale === 'en';
   var scrollRaf = null;
 
   function updateFocus() {
-    var imgs = Array.from(modal.querySelectorAll('.modal-gallery.active img'));
+    var gallery = modal.querySelector('.modal-gallery.active');
+    var imgs = gallery ? Array.from(gallery.querySelectorAll('img')) : [];
     if (!imgs.length) return;
-    var center = modal.scrollTop + modal.clientHeight / 2;
-    var closest = imgs.reduce(function (best, img) {
-      var imgMid  = img.offsetTop  + img.offsetHeight  / 2;
-      var bestMid = best.offsetTop + best.offsetHeight / 2;
-      return Math.abs(imgMid - center) < Math.abs(bestMid - center) ? img : best;
-    });
+
+    var closest;
+    if (window.innerWidth <= 767) {
+      // Horizontal: find image whose centre is closest to gallery centre (viewport coords)
+      var galRect = gallery.getBoundingClientRect();
+      var galMid  = galRect.left + galRect.width / 2;
+      closest = imgs.reduce(function (best, img) {
+        var r = img.getBoundingClientRect();
+        var bR = best.getBoundingClientRect();
+        return Math.abs(r.left + r.width / 2 - galMid) <
+               Math.abs(bR.left + bR.width / 2 - galMid) ? img : best;
+      });
+    } else {
+      // Vertical: find image whose centre is closest to dialog's scroll centre
+      var center = modal.scrollTop + modal.clientHeight / 2;
+      closest = imgs.reduce(function (best, img) {
+        var imgMid  = img.offsetTop  + img.offsetHeight  / 2;
+        var bestMid = best.offsetTop + best.offsetHeight / 2;
+        return Math.abs(imgMid - center) < Math.abs(bestMid - center) ? img : best;
+      });
+    }
+
     imgs.forEach(function (img) {
       img.classList.toggle('focused', img === closest);
     });
   }
 
+  // capture:true catches scroll on child elements (gallery) that don't bubble
   modal.addEventListener('scroll', function () {
     if (scrollRaf) return;
-    scrollRaf = requestAnimationFrame(function () {
-      updateFocus();
-      scrollRaf = null;
-    });
-  });
+    scrollRaf = requestAnimationFrame(function () { updateFocus(); scrollRaf = null; });
+  }, { capture: true });
 
   // ── Open ──────────────────────────────────────────────────────────
   function openModal(workId) {
@@ -347,42 +362,38 @@ const isEn = locale === 'en';
 
   /* ── Mobile ≤767px ────────────────────────────────────────────── */
   @media (max-width: 767px) {
-    /* Hide desktop side columns */
-    .modal-panel     { display: none; }
-    .modal-close-col {
-      bottom: auto;
-      width: auto;
-      background: none;
-      border: none;
-      padding: 0;
+    /* Dialog becomes a flex column so the gallery is vertically centred */
+    .project-modal[open] {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden; /* gallery handles its own scroll */
     }
 
-    /* Full-width images, room for bottom bar */
+    /* Hide desktop info panel; close column stays unchanged */
+    .modal-panel { display: none; }
+
+    /* Horizontal gallery: snaps left-to-right, vertically centred */
     .modal-gallery.active {
-      padding: 0 0 80px;
-      gap: 0.5rem;
+      flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding: 0;
+      gap: 0;
+      min-height: unset;
+      /* Lift clear of the bottom bar (approx 72px) */
+      margin-bottom: 72px;
+      align-items: center;
     }
 
     .modal-gallery img {
       width: 100vw;
-      max-width: 100%;
+      max-width: 100vw;
       aspect-ratio: 4 / 3;
       border-radius: 0;
-    }
-
-    /* Close: floating pill, top-right */
-    .modal-close {
-      position: fixed;
-      top: 1rem;
-      right: 1rem;
-      z-index: 3;
-      background: rgba(28, 28, 28, 0.8);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: 0.4rem 0.9rem;
-      border-radius: 2rem;
-      border: 1px solid rgba(255,255,255,0.12);
-      font-size: var(--font-size-xs);
+      scroll-snap-align: center;
     }
 
     /* Bottom bar */
