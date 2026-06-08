@@ -3,10 +3,8 @@ interface Props {
   prefix: string;
   rotatingWords: readonly string[];
   blurb: string;
-  cta: string;
-  ctaLink: string;
 }
-const { prefix, rotatingWords, blurb, cta, ctaLink } = Astro.props;
+const { prefix, rotatingWords, blurb } = Astro.props;
 ---
 
 <section class="about-section">
@@ -90,20 +88,8 @@ const { prefix, rotatingWords, blurb, cta, ctaLink } = Astro.props;
     font-size: var(--font-size-base);
     line-height: 1.7;
     color: var(--fg);
+    white-space: pre-line;
   }
-
-  .about-cta-text {
-    font-size: var(--font-size-base);
-    line-height: 1.7;
-    color: var(--fg);
-  }
-
-  .about-cta-link {
-    color: var(--fg);
-    border-bottom: 1px solid var(--fg);
-    transition: opacity var(--transition);
-  }
-  .about-cta-link:hover { opacity: 0.6; }
 
   @media (max-width: 600px) {
     .about-body {
