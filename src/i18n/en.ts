@@ -16,10 +16,10 @@ export const en = {
   'works.visitPage': 'Visit Page',
   'works.close': 'Close',
 
-  'about.rotating': ['Finance', 'Design', 'Technology', 'Health', 'Brand'],
+  'about.rotating': ['Art', 'Design', 'Music', 'AI', 'SaaS'],
   'about.prefix': 'Integy',
   'about.blurb':
-    'Transforming visions into reality—it\'s what we do best. For over 10 years, we\'ve been the driving force behind startup success stories. Our expertise is vast and ever-evolving. We don\'t just keep up with change, we lead it.',
+    'Transforming visions into reality—it\'s what we do best. For over 15 years, we\'ve been the driving force behind startup success stories. Our expertise is vast and ever-evolving. We don\'t just keep up with change, we lead it.\nGot an idea? We\'ll turn it into action.\nReach out now. Let\'s build your future, together.',
   'about.cta': 'Got an idea? We\'ll turn it into action.',
   'about.ctaLink': 'Reach out now.',
 

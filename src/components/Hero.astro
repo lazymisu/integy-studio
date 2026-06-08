@@ -1,50 +1,53 @@
 ---
 interface Props {
-  headline: string;
-  email: string;
-  social: string;
+headline: string;
+email: string;
+social: string;
 }
 const { headline, email, social } = Astro.props;
 ---
 
 <section class="hero">
-  <div class="container">
-    <p class="hero-headline">{headline}</p>
-    <div class="hero-links">
-      <a href={`mailto:${email.toLowerCase()}`} class="uppercase hero-link">{email}</a>
-      <a href="https://twitter.com/studiointegy" class="uppercase hero-link" target="_blank" rel="noopener">{social}</a>
+    <div class="container">
+        <p class="hero-headline">{headline}</p>
+        <div class="hero-links">
+            <a href={`mailto:${email.toLowerCase()}`} class="uppercase hero-link">{email}</a>
+            <a href="https://github.com/integysolutions" class="uppercase hero-link" target="_blank" rel="noopener">{social}</a>
+        </div>
     </div>
-  </div>
 </section>
 
 <style>
-  .hero {
-    padding-top: var(--space-xl);
-    padding-bottom: var(--space-xl);
-  }
+    .hero {
+        padding-top: var(--space-xl);
+        padding-bottom: var(--space-xl);
+    }
 
-  .hero-headline {
-    font-size: var(--font-size-hero);
-    font-weight: 700;
-    line-height: 1.15;
-    margin-bottom: var(--space-lg);
-    letter-spacing: -0.02em;
-  }
+    .hero-headline {
+        font-size: var(--font-size-hero);
+        font-weight: 500;
+        line-height: 1.15;
+        margin-bottom: var(--space-md);
+        letter-spacing: -0.02em;
+        padding-top: var(--space-xl);
+        max-width: 1100px;
+    }
 
-  .hero-links {
-    display: flex;
-    gap: var(--space-md);
-    flex-wrap: wrap;
-  }
+    .hero-links {
+        display: flex;
+        gap: var(--space-md);
+        flex-wrap: wrap;
+    }
 
-  .hero-link {
-    font-size: var(--font-size-xs);
-    letter-spacing: 0.1em;
-    color: var(--fg);
-    border-bottom: 1px solid transparent;
-    transition: border-color var(--transition);
-  }
-  .hero-link:hover {
-    border-color: var(--fg);
-  }
+    .hero-link {
+        font-size: var(--font-size-xs);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--fg);
+        border-bottom: 1px solid var(--fg);
+        transition: opacity var(--transition);
+    }
+    .hero-link:hover {
+        opacity: 0.5;
+    }
 </style>

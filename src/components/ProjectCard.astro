@@ -29,12 +29,14 @@ const tags = locale === 'en' ? work.tags : work.tagsEs;
         width="800"
         height="600"
         class="card-image"
-        onerror="this.parentElement.classList.add('no-image')"
+        onerror="this.style.display='none'; this.parentElement.classList.add('no-image')"
       />
-    ) : null}
-    <div class="card-placeholder" aria-hidden="true">
-      <div class="halftone"></div>
-    </div>
+    ) : (
+      <div class="card-placeholder" aria-hidden="true">
+        <div class="halftone"></div>
+      </div>
+    )}
+    {/* Fallback shown via CSS when image load fails */}
   </div>
 
   <div class="card-body">
@@ -70,7 +72,7 @@ const tags = locale === 'en' ? work.tags : work.tagsEs;
     transform: scale(1.03);
   }
 
-  /* Halftone placeholder always visible behind image */
+  /* Placeholder shown when no image path provided */
   .card-placeholder {
     position: absolute;
     inset: 0;
@@ -79,6 +81,18 @@ const tags = locale === 'en' ? work.tags : work.tagsEs;
     justify-content: center;
     pointer-events: none;
   }
+
+  /* Halftone shown when image fails to load (onerror adds .no-image) */
+  .card-image-wrap.no-image::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, var(--fg) 1px, transparent 1px);
+    background-size: 8px 8px;
+    opacity: 0.15;
+    mask-image: radial-gradient(ellipse 80% 70% at 40% 50%, black 30%, transparent 100%);
+  }
+  html.dark .card-image-wrap.no-image::after { opacity: 0.3; }
 
   .halftone {
     width: 100%;

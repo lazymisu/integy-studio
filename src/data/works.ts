@@ -7,22 +7,24 @@ export interface Work {
   tags: string[];
   tagsEs: string[];
   url?: string;
+  logo?: string;   // small square icon shown in the modal panel
   images: string[];
   accent?: string;
 }
 
 export const works: Work[] = [
   {
-    id: 'nova',
-    title: 'Nova',
-    titleEs: 'Nova',
+    id: 'giza',
+    title: 'Giza',
+    titleEs: 'Giza',
     description:
-      'Nova is a next-generation fintech platform redefining how individuals and businesses manage wealth through AI-powered insights.',
+      'Giza is the infrastructure powering autonomous financial markets by enabling non-custodial algorithmic agents that execute sophisticated DeFi strategies around the clock.',
     descriptionEs:
-      'Nova es una plataforma fintech de próxima generación que redefine cómo individuos y empresas gestionan su riqueza a través de información impulsada por IA.',
+      'Giza is the infrastructure powering autonomous financial markets by enabling non-custodial algorithmic agents that execute sophisticated DeFi strategies around the clock.',
     tags: ['Branding', 'Website design', 'Product design'],
-    tagsEs: ['Marca', 'Diseño web', 'Diseño de producto'],
-    images: ['/images/works/nova-1.jpg', '/images/works/nova-2.jpg'],
+    tagsEs: ['Branding', 'Website design', 'Product design'],
+    url: 'https://gizatech.xyz/',
+    images: ['/images/works/nova-1.png', '/images/works/nova-2.png'],
     accent: '#e8f0fe',
   },
   {
