@@ -27,17 +27,32 @@ const isEn = locale === 'en';
     </div>
   ))}
 
-  <!-- Info panel: fixed overlay, left edge -->
+  <!-- Mobile bottom bar (hidden on desktop, shown ≤767px) -->
+  <div class="modal-bottom-bar" id="modal-bottom-bar">
+    <div class="modal-bottom-info">
+      <div class="modal-bottom-logo-wrap" id="modal-bottom-logo-wrap" aria-hidden="true">
+        <img class="modal-bottom-logo-img" id="modal-bottom-logo-img" src="" alt="" />
+      </div>
+      <div class="modal-bottom-text">
+        <p class="modal-bottom-title" id="modal-bottom-title"></p>
+        <p class="modal-bottom-tags"  id="modal-bottom-tags"></p>
+      </div>
+    </div>
+    <a class="modal-bottom-cta" id="modal-bottom-cta"
+       href="#" target="_blank" rel="noopener">{visitLabel} ↗</a>
+  </div>
+
+  <!-- Info panel: fixed overlay, left edge (desktop) -->
   <div class="modal-panel" id="modal-panel">
     <div class="modal-logo-wrap" id="modal-logo-wrap" aria-hidden="true">
       <img class="modal-logo-img" id="modal-logo-img" src="" alt="" />
     </div>
     <h2 class="modal-title" id="modal-title"></h2>
-    <p class="modal-desc" id="modal-desc"></p>
-    <p class="modal-tags" id="modal-tags"></p>
     <a class="modal-cta" id="modal-cta" href="#" target="_blank" rel="noopener">
       {visitLabel} ↗
     </a>
+    <p class="modal-desc" id="modal-desc"></p>
+    <p class="modal-tags" id="modal-tags"></p>
   </div>
 
   <!-- Close: fixed overlay, right edge -->
@@ -51,39 +66,87 @@ const isEn = locale === 'en';
 
 <!-- Work data serialized for client JS -->
 <script is:inline define:vars={{ worksData: works, locale, visitLabel, closeLabel }}>
-  var modal = document.getElementById('project-modal');
+  var modal    = document.getElementById('project-modal');
   var closeBtn = document.getElementById('modal-close');
-  var titleEl = document.getElementById('modal-title');
-  var descEl = document.getElementById('modal-desc');
-  var tagsEl = document.getElementById('modal-tags');
-  var ctaEl = document.getElementById('modal-cta');
+  var titleEl  = document.getElementById('modal-title');
+  var descEl   = document.getElementById('modal-desc');
+  var tagsEl   = document.getElementById('modal-tags');
+  var ctaEl    = document.getElementById('modal-cta');
   var logoWrap = document.getElementById('modal-logo-wrap');
-  var logoImg = document.getElementById('modal-logo-img');
+  var logoImg  = document.getElementById('modal-logo-img');
+
+  // Mobile bottom-bar refs
+  var btmTitle    = document.getElementById('modal-bottom-title');
+  var btmTags     = document.getElementById('modal-bottom-tags');
+  var btmCta      = document.getElementById('modal-bottom-cta');
+  var btmLogoWrap = document.getElementById('modal-bottom-logo-wrap');
+  var btmLogoImg  = document.getElementById('modal-bottom-logo-img');
+
   var FADE_MS = 220;
 
+  // ── Focus tracking ────────────────────────────────────────────────
+  var scrollRaf = null;
+
+  function updateFocus() {
+    var imgs = Array.from(modal.querySelectorAll('.modal-gallery.active img'));
+    if (!imgs.length) return;
+    var center = modal.scrollTop + modal.clientHeight / 2;
+    var closest = imgs.reduce(function (best, img) {
+      var imgMid  = img.offsetTop  + img.offsetHeight  / 2;
+      var bestMid = best.offsetTop + best.offsetHeight / 2;
+      return Math.abs(imgMid - center) < Math.abs(bestMid - center) ? img : best;
+    });
+    imgs.forEach(function (img) {
+      img.classList.toggle('focused', img === closest);
+    });
+  }
+
+  modal.addEventListener('scroll', function () {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(function () {
+      updateFocus();
+      scrollRaf = null;
+    });
+  });
+
+  // ── Open ──────────────────────────────────────────────────────────
   function openModal(workId) {
     var work = worksData.find(function (w) { return w.id === workId; });
     if (!work || !modal) return;
 
     var isEn = locale === 'en';
-    titleEl.textContent = isEn ? work.title : work.titleEs;
-    descEl.textContent = isEn ? work.description : work.descriptionEs;
-    tagsEl.textContent = (isEn ? work.tags : work.tagsEs).join(', ');
 
-    // Logo
+    // Desktop panel
+    titleEl.textContent = isEn ? work.title : work.titleEs;
+    descEl.textContent  = isEn ? work.description : work.descriptionEs;
+    tagsEl.textContent  = (isEn ? work.tags : work.tagsEs).join(', ');
+
     if (work.logo) {
-      logoImg.src = work.logo;
-      logoImg.alt = isEn ? work.title : work.titleEs;
+      logoImg.src            = work.logo;
+      logoImg.alt            = isEn ? work.title : work.titleEs;
       logoWrap.style.display = 'block';
     } else {
       logoWrap.style.display = 'none';
     }
 
-    // CTA
-    ctaEl.href = work.url || '#';
+    ctaEl.href          = work.url || '#';
     ctaEl.style.display = work.url ? '' : 'none';
 
-    // Gallery — activate the pre-rendered gallery for this work
+    // Mobile bottom bar
+    btmTitle.textContent      = isEn ? work.title : work.titleEs;
+    btmTags.textContent       = (isEn ? work.tags : work.tagsEs).join(', ');
+    btmCta.href               = work.url || '#';
+    btmCta.style.display      = work.url ? '' : 'none';
+
+    if (work.logo) {
+      btmLogoImg.src            = work.logo;
+      btmLogoImg.alt            = isEn ? work.title : work.titleEs;
+      btmLogoWrap.style.display = '';
+    } else {
+      btmLogoWrap.style.display = 'none';
+    }
+
+    // Gallery
     modal.querySelectorAll('.modal-gallery').forEach(function (g) {
       g.classList.toggle('active', g.dataset.gallery === workId);
     });
@@ -91,8 +154,12 @@ const isEn = locale === 'en';
     modal.showModal();
     modal.scrollTop = 0;
     document.body.style.overflow = 'hidden';
+
+    // Initialise focus on first image
+    updateFocus();
   }
 
+  // ── Close ─────────────────────────────────────────────────────────
   function closeModal() {
     if (!modal) return;
     modal.classList.add('closing');
@@ -129,7 +196,7 @@ const isEn = locale === 'en';
 </script>
 
 <style>
-  /* ── Dialog: the scroll container ─────────────────────────────────── */
+  /* ── Dialog: scroll container ─────────────────────────────────────── */
   .project-modal {
     position: fixed;
     inset: 0;
@@ -147,30 +214,22 @@ const isEn = locale === 'en';
     display: none;
   }
 
-  .project-modal::backdrop {
-    background: transparent;
-  }
+  .project-modal::backdrop { background: transparent; }
 
-  /* Fade in */
   .project-modal[open] {
     display: block;
     animation: modalIn 220ms ease forwards;
   }
 
-  /* Fade out */
   .project-modal.closing {
     animation: modalOut 220ms ease forwards;
   }
 
-  @keyframes modalOut {
-    from { opacity: 1; }
-    to   { opacity: 0; }
-  }
+  @keyframes modalIn  { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes modalOut { from { opacity: 1; } to { opacity: 0; } }
 
-  /* ── Gallery: hidden until .active, images centered in full viewport ── */
-  .modal-gallery {
-    display: none;
-  }
+  /* ── Gallery ────────────────────────────────────────────────────── */
+  .modal-gallery { display: none; }
 
   .modal-gallery.active {
     display: flex;
@@ -187,23 +246,33 @@ const isEn = locale === 'en';
     aspect-ratio: 1 / 1;
     object-fit: cover;
     flex-shrink: 0;
+    /* Focus opacity effect */
+    opacity: 0.35;
+    transition: opacity 300ms ease;
   }
 
-  /* ── Info panel: fixed overlay, left edge ──────────────────────────── */
+  .modal-gallery img.focused {
+    opacity: 1;
+  }
+
+  /* ── Info panel: fixed left (desktop) ──────────────────────────── */
   .modal-panel {
     position: fixed;
     left: 0;
     top: 0;
+    bottom: 0;
     width: 280px;
     padding: 2.5rem 2rem;
+    background: linear-gradient(160deg, #2b2b2b 0%, #252525 100%);
+    border-right: 1px solid rgba(255,255,255,0.06);
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
+    z-index: 1;
+    overflow-y: auto;
   }
 
-  .modal-logo-wrap {
-    margin-bottom: 0.15rem;
-  }
+  .modal-logo-wrap { margin-bottom: 0.15rem; }
 
   .modal-logo-img {
     width: 52px;
@@ -248,16 +317,20 @@ const isEn = locale === 'en';
     margin: 0;
   }
 
-  /* ── Close col: fixed overlay, right edge ──────────────────────────── */
+  /* ── Close col: fixed right (desktop) ──────────────────────────── */
   .modal-close-col {
     position: fixed;
     right: 0;
     top: 0;
+    bottom: 0;
     width: 80px;
     display: flex;
     align-items: flex-start;
     justify-content: center;
     padding-top: 2.5rem;
+    background: linear-gradient(160deg, #252525 0%, #1a1a1a 100%);
+    border-left: 1px solid rgba(255,255,255,0.06);
+    z-index: 1;
   }
 
   .modal-close {
@@ -267,5 +340,124 @@ const isEn = locale === 'en';
     border: none;
     padding: 0;
     cursor: pointer;
+  }
+
+  /* ── Mobile bottom bar: hidden on desktop ─────────────────────── */
+  .modal-bottom-bar { display: none; }
+
+  /* ── Mobile ≤767px ────────────────────────────────────────────── */
+  @media (max-width: 767px) {
+    /* Hide desktop side columns */
+    .modal-panel     { display: none; }
+    .modal-close-col {
+      bottom: auto;
+      width: auto;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    /* Full-width images, room for bottom bar */
+    .modal-gallery.active {
+      padding: 0 0 80px;
+      gap: 0.5rem;
+    }
+
+    .modal-gallery img {
+      width: 100vw;
+      max-width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 0;
+    }
+
+    /* Close: floating pill, top-right */
+    .modal-close {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 3;
+      background: rgba(28, 28, 28, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 0.4rem 0.9rem;
+      border-radius: 2rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: var(--font-size-xs);
+    }
+
+    /* Bottom bar */
+    .modal-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 0.875rem 1.25rem;
+      background: linear-gradient(160deg, #2b2b2b 0%, #1a1a1a 100%);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      gap: 0.75rem;
+      z-index: 2;
+    }
+
+    .modal-bottom-info {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .modal-bottom-logo-wrap { flex-shrink: 0; }
+
+    .modal-bottom-logo-img {
+      display: block;
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .modal-bottom-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .modal-bottom-title {
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    .modal-bottom-tags {
+      font-size: var(--font-size-xs);
+      color: rgba(255,255,255,0.4);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    .modal-bottom-cta {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+      background: #ffffff;
+      color: #111111;
+      padding: 0.45rem 1.1rem;
+      border-radius: 2rem;
+      text-decoration: none;
+      transition: opacity 150ms ease;
+      white-space: nowrap;
+    }
+    .modal-bottom-cta:hover { opacity: 0.88; }
   }
 </style>
