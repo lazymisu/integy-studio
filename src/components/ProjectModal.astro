@@ -11,33 +11,44 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
 ---
 
 <dialog class="project-modal" id="project-modal" aria-modal="true">
+  <!-- Mobile close (top bar) -->
+  <button class="modal-close modal-close--mobile" id="modal-close-mobile" aria-label={closeLabel}>
+    {closeLabel}
+  </button>
+
   <div class="modal-inner">
+    <!-- Col 1: Info panel -->
     <div class="modal-panel" id="modal-panel">
       <div class="modal-logo-wrap" id="modal-logo-wrap" aria-hidden="true">
         <img class="modal-logo-img" id="modal-logo-img" src="" alt="" />
       </div>
       <h2 class="modal-title" id="modal-title"></h2>
-      <p class="modal-desc" id="modal-desc"></p>
-      <p class="modal-tags" id="modal-tags"></p>
       <a class="modal-cta" id="modal-cta" href="#" target="_blank" rel="noopener">
         {visitLabel} ↗
       </a>
+      <p class="modal-desc" id="modal-desc"></p>
+      <p class="modal-tags" id="modal-tags"></p>
     </div>
 
+    <!-- Col 2: Carousel -->
     <div class="modal-gallery" id="modal-gallery" role="list">
       <!-- images injected by JS -->
     </div>
-  </div>
 
-  <button class="modal-close" id="modal-close" aria-label={closeLabel}>
-    {closeLabel}
-  </button>
+    <!-- Col 3: Close -->
+    <div class="modal-close-col">
+      <button class="modal-close modal-close--desktop" id="modal-close" aria-label={closeLabel}>
+        {closeLabel}
+      </button>
+    </div>
+  </div>
 </dialog>
 
 <!-- Work data serialized for client JS -->
 <script is:inline define:vars={{ worksData: works, locale, visitLabel, closeLabel }}>
   var modal = document.getElementById('project-modal');
   var closeBtn = document.getElementById('modal-close');
+  var closeBtnMobile = document.getElementById('modal-close-mobile');
   var titleEl = document.getElementById('modal-title');
   var descEl = document.getElementById('modal-desc');
   var tagsEl = document.getElementById('modal-tags');
@@ -97,6 +108,7 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
   }
 
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (closeBtnMobile) closeBtnMobile.addEventListener('click', closeModal);
   if (modal) {
     modal.addEventListener('click', function (e) {
       if (e.target === modal) closeModal();
@@ -135,6 +147,8 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
     border: none;
     background: transparent;
     z-index: 200;
+    display: none;
+    flex-direction: column;
   }
 
   .project-modal::backdrop {
@@ -157,28 +171,34 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
     to   { opacity: 0; }
   }
 
-  /* ── Inner layout ─────────────────────────────────────────────────── */
+  /* ── Mobile close bar (hidden on desktop) ──────────────────────────── */
+  .modal-close--mobile {
+    display: none;
+  }
+
+  /* ── Inner: 3-column layout ────────────────────────────────────────── */
   .modal-inner {
-    display: flex;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 280px 1fr 80px;
     width: 100%;
     height: 100%;
     background: linear-gradient(160deg, #2b2b2b 0%, #1a1a1a 100%);
+    overflow: hidden;
   }
 
-  /* ── Left panel ───────────────────────────────────────────────────── */
+  /* ── Col 1: Info panel ─────────────────────────────────────────────── */
   .modal-panel {
-    width: 320px;
-    min-width: 260px;
-    flex-shrink: 0;
-    padding: 3rem 2rem 2.5rem;
+    padding: 2.5rem 2rem 2.5rem;
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
     overflow-y: auto;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
   }
 
   .modal-logo-wrap {
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.15rem;
   }
 
   .modal-logo-img {
@@ -193,77 +213,144 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
     font-weight: 600;
     line-height: 1.2;
     color: #ffffff;
+    margin: 0;
   }
+
+  .modal-cta {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    background: #ffffff;
+    color: #111111;
+    padding: 0.45rem 1.1rem;
+    border-radius: 2rem;
+    width: fit-content;
+    transition: opacity 150ms ease;
+    text-decoration: none;
+  }
+  .modal-cta:hover { opacity: 0.88; }
 
   .modal-desc {
     font-size: var(--font-size-sm);
     line-height: 1.6;
     color: rgba(255, 255, 255, 0.65);
+    margin: 0;
   }
 
   .modal-tags {
     font-size: var(--font-size-xs);
     color: rgba(255, 255, 255, 0.35);
+    margin: 0;
   }
 
-  .modal-cta {
-    display: inline-block;
-    margin-top: auto;
-    padding-top: 1rem;
-    font-size: var(--font-size-xs);
-    font-weight: 500;
-    background: #ffffff;
-    color: #111111;
-    padding: 0.5rem 1.1rem;
-    border-radius: 2rem;
-    width: fit-content;
-    transition: opacity 150ms ease;
-  }
-  .modal-cta:hover { opacity: 0.88; }
-
-  /* ── Gallery ──────────────────────────────────────────────────────── */
+  /* ── Col 2: Carousel (vertical scroll) ────────────────────────────── */
   .modal-gallery {
-    flex: 1;
     overflow-y: auto;
-    padding: 3rem 2.5rem;
+    padding: 2.5rem 2rem;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 1.5rem;
+    gap: 1.25rem;
   }
 
   .modal-gallery img {
     width: 100%;
     object-fit: cover;
-    border-radius: 4px;
+    border-radius: 6px;
+    flex-shrink: 0;
   }
 
-  /* ── Close button ─────────────────────────────────────────────────── */
-  .modal-close {
-    position: fixed;
-    top: 1.5rem;
-    right: 2rem;
+  /* ── Col 3: Close column ───────────────────────────────────────────── */
+  .modal-close-col {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 2.5rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .modal-close--desktop {
     font-size: var(--font-size-sm);
     color: rgba(255, 255, 255, 0.7);
-    z-index: 210;
     background: none;
     border: none;
     padding: 0;
+    cursor: pointer;
     transition: color 150ms ease;
   }
-  .modal-close:hover { color: #ffffff; }
+  .modal-close--desktop:hover { color: #ffffff; }
 
-  /* ── Mobile ───────────────────────────────────────────────────────── */
-  @media (max-width: 600px) {
-    .modal-inner {
+  /* ── Mobile ────────────────────────────────────────────────────────── */
+  @media (max-width: 700px) {
+    /* Dialog becomes a column: close bar / gallery / info */
+    .project-modal[open] {
       flex-direction: column;
     }
-    .modal-panel {
+
+    /* Show mobile close, hide desktop close column */
+    .modal-close--mobile {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-shrink: 0;
       width: 100%;
-      padding: 4rem 1.5rem 1.5rem;
+      padding: 1.1rem 1.5rem;
+      font-size: var(--font-size-sm);
+      color: rgba(255, 255, 255, 0.7);
+      background: linear-gradient(160deg, #2b2b2b 0%, #2b2b2b 100%);
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      transition: color 150ms ease;
+      z-index: 1;
     }
+    .modal-close--mobile:hover { color: #ffffff; }
+
+    .modal-close-col {
+      display: none;
+    }
+
+    /* Inner becomes a column filling remaining height */
+    .modal-inner {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      grid-template-columns: unset;
+    }
+
+    /* Col 2 (gallery): horizontal scroll strip, centered */
     .modal-gallery {
+      flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 1.25rem 1.5rem;
+      gap: 0.75rem;
+      align-items: center;
+      flex-shrink: 0;
+      /* approx 50% of remaining height */
+      height: 50%;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      scroll-snap-type: x mandatory;
+    }
+
+    .modal-gallery img {
+      height: 100%;
+      width: auto;
+      min-width: 60vw;
+      object-fit: cover;
+      border-radius: 6px;
+      scroll-snap-align: start;
+    }
+
+    /* Col 1 (info): bottom area */
+    .modal-panel {
+      flex: 1;
+      overflow-y: auto;
       padding: 1.5rem;
+      border-right: none;
+      border-top: none;
+      gap: 0.65rem;
     }
   }
 </style>
