@@ -13,22 +13,19 @@ const { prefix, rotatingWords, blurb, cta, ctaLink } = Astro.props;
   <div class="container">
     <div class="about-heading reveal">
       <span class="about-prefix">{prefix}</span>
-      <span
-        class="rotating-word"
-        id="rotating-word"
-        aria-live="polite"
-        data-words={JSON.stringify(rotatingWords)}
-      >{rotatingWords[0]}</span>
+      <span class="rotating-word-wrapper">
+        <span
+          class="rotating-word"
+          id="rotating-word"
+          aria-live="polite"
+          data-words={JSON.stringify(rotatingWords)}
+        >{rotatingWords[0]}</span>
+      </span>
       <span class="sr-only">{rotatingWords.join(' / ')}</span>
     </div>
 
     <div class="about-body reveal">
       <p class="about-blurb">{blurb}</p>
-      <p class="about-cta-text">
-        {cta}
-        <br />
-        <a href="mailto:hey@integy.studio" class="about-cta-link">{ctaLink} →</a>
-      </p>
     </div>
   </div>
 </section>
@@ -41,14 +38,22 @@ const { prefix, rotatingWords, blurb, cta, ctaLink } = Astro.props;
     try { words = JSON.parse(el.dataset.words || '[]'); } catch (_) { return; }
     if (words.length < 2) return;
     var idx = 0;
-    setInterval(function () {
-      el.classList.add('fade-out');
-      setTimeout(function () {
-        idx = (idx + 1) % words.length;
-        el.textContent = words[idx];
-        el.classList.remove('fade-out');
-      }, 300);
-    }, 2800);
+    var DURATION = 2800;
+
+    function playAnimation() {
+      el.style.animation = 'none';
+      el.offsetHeight; // force reflow to restart animation
+      el.style.animation = 'wordSlideIn ' + DURATION + 'ms ease forwards';
+    }
+
+    function next() {
+      idx = (idx + 1) % words.length;
+      el.textContent = words[idx];
+      playAnimation();
+    }
+
+    playAnimation();
+    setInterval(next, DURATION);
   })();
 </script>
 
@@ -58,8 +63,8 @@ const { prefix, rotatingWords, blurb, cta, ctaLink } = Astro.props;
   }
 
   .about-heading {
-    font-size: clamp(2.5rem, 7vw, 6rem);
-    font-weight: 700;
+    font-size: var(--font-size-hero);
+    font-weight: 500;
     letter-spacing: -0.03em;
     line-height: 1.1;
     margin-bottom: var(--space-lg);
@@ -73,20 +78,13 @@ const { prefix, rotatingWords, blurb, cta, ctaLink } = Astro.props;
     color: var(--fg-muted);
   }
 
+  /* .rotating-word-wrapper and .rotating-word layout handled by animations.css */
   .rotating-word {
     font-style: italic;
     color: var(--fg);
-    transition: opacity 0.3s ease;
-    display: inline-block;
-  }
-  .rotating-word.fade-out {
-    opacity: 0;
   }
 
   .about-body {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-lg);
     max-width: 900px;
   }
 
