@@ -11,9 +11,79 @@ const { tagline, email, studioName } = Astro.props;
   <div class="footer-top container">
     <p class="footer-tagline">{tagline}</p>
     <a href={`mailto:${email.toLowerCase()}`} class="footer-email uppercase">{email}</a>
-    <p>{studioName}</p>
+  </div>
+
+  <!-- Interactive logotype: each letter is draggable, hover-zooms, hold-rotates -->
+  <div class="footer-logotype" id="footer-logotype" aria-label={studioName}>
+    {studioName.split('').map((ch) => (
+      <span class="logo-letter" aria-hidden="true">{ch}</span>
+    ))}
   </div>
 </footer>
+
+<script is:inline>
+  // Wait for fonts so getBoundingClientRect reflects the real typeface
+  document.fonts.ready.then(function () {
+    var container = document.getElementById('footer-logotype');
+    if (!container) return;
+
+    var letters = Array.from(container.querySelectorAll('.logo-letter'));
+
+    // 1. Read natural bounding boxes before switching to absolute
+    var naturalH = container.offsetHeight;
+    var containerRect = container.getBoundingClientRect();
+    var positions = letters.map(function (l) {
+      var r = l.getBoundingClientRect();
+      return { left: r.left - containerRect.left, top: r.top - containerRect.top };
+    });
+
+    // Fix container height so it doesn't collapse after absolute-positioning children
+    container.style.height = naturalH + 'px';
+
+    // Apply slight random initial rotations and position absolutely
+    letters.forEach(function (letter, i) {
+      var initAngle = (Math.random() - 0.5) * 10; // ±5°
+      letter.style.setProperty('--r', initAngle + 'deg');
+      letter.style.position = 'absolute';
+      letter.style.left = positions[i].left + 'px';
+      letter.style.top = positions[i].top + 'px';
+    });
+
+    // 2. Drag interaction
+    var active = null;
+    var startMouseX, startMouseY, startLeft, startTop;
+
+    letters.forEach(function (letter) {
+      letter.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        active = letter;
+        startMouseX = e.clientX;
+        startMouseY = e.clientY;
+        startLeft = parseFloat(letter.style.left);
+        startTop = parseFloat(letter.style.top);
+
+        // New random rotation on each hold: ±15°
+        var angle = (Math.random() - 0.5) * 30;
+        letter.style.setProperty('--r', angle + 'deg');
+        letter.classList.add('dragging');
+        letter.style.zIndex = '10';
+      });
+    });
+
+    document.addEventListener('mousemove', function (e) {
+      if (!active) return;
+      active.style.left = (startLeft + e.clientX - startMouseX) + 'px';
+      active.style.top  = (startTop  + e.clientY - startMouseY) + 'px';
+    });
+
+    document.addEventListener('mouseup', function () {
+      if (!active) return;
+      active.classList.remove('dragging');
+      active.style.zIndex = '';
+      active = null;
+    });
+  });
+</script>
 
 <style>
   .site-footer {
@@ -21,11 +91,9 @@ const { tagline, email, studioName } = Astro.props;
     color: var(--footer-fg);
     padding-top: var(--space-lg);
     position: relative;
-    overflow: hidden;
     min-height: 50vh;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
   }
 
   .footer-top {
@@ -49,5 +117,43 @@ const { tagline, email, studioName } = Astro.props;
   }
   .footer-email:hover {
     opacity: 0.5;
+  }
+
+  /* ── Interactive logotype ─────────────────────────────────────────── */
+  .footer-logotype {
+    position: relative;
+    /* height is set by JS; this fallback keeps layout sane without JS */
+    font-size: clamp(5rem, 14vw, 12rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    line-height: 1;
+    padding-inline: var(--space-md);
+    user-select: none;
+    margin-top: auto;
+    padding-bottom: var(--space-md);
+    /* overflow: visible so dragged letters aren't clipped */
+  }
+
+  .logo-letter {
+    display: inline-block;
+    cursor: grab;
+    /* --r is set by JS; fallback is 0deg */
+    transform: rotate(var(--r, 0deg)) scale(1);
+    transition: transform 150ms ease;
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  /* Hover: zoom while not actively dragging */
+  .logo-letter:not(.dragging):hover {
+    transform: rotate(var(--r, 0deg)) scale(1.12);
+  }
+
+  /* Active drag: kill transition so movement feels instant */
+  .logo-letter.dragging {
+    cursor: grabbing;
+    transition: none;
+    z-index: 10;
   }
 </style>
