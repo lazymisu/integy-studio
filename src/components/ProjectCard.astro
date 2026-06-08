@@ -5,8 +5,9 @@ interface Props {
   work: Work;
   locale: string;
   visitLabel: string;
+  variant?: 'default' | 'tall' | 'wide';
 }
-const { work, locale, visitLabel } = Astro.props;
+const { work, locale, visitLabel, variant = 'default' } = Astro.props;
 
 const title = locale === 'en' ? work.title : work.titleEs;
 const description = locale === 'en' ? work.description : work.descriptionEs;
@@ -14,7 +15,7 @@ const tags = locale === 'en' ? work.tags : work.tagsEs;
 ---
 
 <article
-  class="project-card"
+  class={`project-card${variant !== 'default' ? ` project-card--${variant}` : ''}`}
   data-work-id={work.id}
   role="button"
   tabindex="0"
@@ -60,6 +61,14 @@ const tags = locale === 'en' ? work.tags : work.tagsEs;
     overflow: hidden;
     background: var(--card-accent, var(--border));
     transition: background var(--transition);
+  }
+
+  .project-card--tall .card-image-wrap {
+    aspect-ratio: 1/1;
+  }
+
+  .project-card--wide .card-image-wrap {
+    aspect-ratio: 21/9;
   }
 
   .card-image {

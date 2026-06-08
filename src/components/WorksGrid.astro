@@ -8,16 +8,36 @@ interface Props {
   visitLabel: string;
 }
 const { works, locale, visitLabel } = Astro.props;
+
+// Variant per position in the 6-item cycle:
+// pos 0 — left of 2-col row   → default (4:3, shorter)
+// pos 1 — right of 2-col row  → tall   (3:4, taller = "larger")
+// pos 2 — full-width row       → wide   (21:9)
+// pos 3 — left of 3-col row   → default
+// pos 4 — center of 3-col row → tall   (taller = "larger")
+// pos 5 — right of 3-col row  → default
+const VARIANTS: Record<number, 'default' | 'tall' | 'wide'> = {
+  0: 'default', 1: 'tall', 2: 'wide',
+  3: 'default', 4: 'tall', 5: 'default',
+};
 ---
 
 <section class="works-section" id="works">
   <div class="container">
     <div class="works-grid">
-      {works.map((work, i) => (
-        <div class={`grid-item grid-item--${i % 2 === 0 ? 'left' : 'right'} reveal`}>
-          <ProjectCard work={work} locale={locale} visitLabel={visitLabel} />
-        </div>
-      ))}
+      {works.map((work, i) => {
+        const pos = i % 6;
+        return (
+          <div class={`grid-item layout-${pos} reveal`}>
+            <ProjectCard
+              work={work}
+              locale={locale}
+              visitLabel={visitLabel}
+              variant={VARIANTS[pos]}
+            />
+          </div>
+        );
+      })}
     </div>
   </div>
 </section>
@@ -29,22 +49,34 @@ const { works, locale, visitLabel } = Astro.props;
 
   .works-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(12, 1fr);
     gap: var(--space-lg) var(--space-md);
     align-items: start;
   }
 
-  /* Stagger vertical rhythm */
-  .grid-item--right {
-    margin-top: var(--space-xl);
-  }
+  /* Row 1 — 2 equal columns (50 / 50) */
+  .layout-0 { grid-column: span 6; }
+  .layout-1 { grid-column: span 6; }
+
+  /* Row 2 — full width */
+  .layout-2 { grid-column: span 12; }
+
+  /* Row 3 — 3 equal columns (33 / 33 / 33) */
+  .layout-3 { grid-column: span 4; }
+  .layout-4 { grid-column: span 4; }
+  .layout-5 { grid-column: span 4; }
 
   @media (max-width: 768px) {
     .works-grid {
       grid-template-columns: 1fr;
     }
-    .grid-item--right {
-      margin-top: 0;
+    .layout-0,
+    .layout-1,
+    .layout-2,
+    .layout-3,
+    .layout-4,
+    .layout-5 {
+      grid-column: span 1;
     }
   }
 </style>
