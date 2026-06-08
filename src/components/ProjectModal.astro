@@ -370,10 +370,23 @@ const isEn = locale === 'en';
       overflow: hidden; /* gallery handles its own scroll */
     }
 
-    /* Hide desktop info panel; close column stays unchanged */
+    /* Hide desktop info panel */
     .modal-panel { display: none; }
 
-    /* Horizontal gallery: snaps left-to-right, vertically centred */
+    /* Right column becomes a top bar */
+    .modal-close-col {
+      bottom: unset;         /* stop stretching full height */
+      left: 0;               /* span full width */
+      width: auto;
+      padding: 0.875rem 1.25rem;
+      flex-direction: row;
+      justify-content: flex-end;
+      align-items: center;
+      border-left: none;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Horizontal gallery: snaps left-to-right, centred between top and bottom bars */
     .modal-gallery.active {
       flex-direction: row;
       overflow-x: auto;
@@ -383,8 +396,8 @@ const isEn = locale === 'en';
       padding: 0;
       gap: 0;
       min-height: unset;
-      /* Lift clear of the bottom bar (approx 72px) */
-      margin-bottom: 72px;
+      margin-top: 50px;  /* clear top bar (~50px) */
+      margin-bottom: 72px; /* clear bottom bar */
       align-items: center;
     }
 
