@@ -24,8 +24,8 @@ export const works: Work[] = [
     tags: ['Branding', 'Website design', 'Product design'],
     tagsEs: ['Branding', 'Website design', 'Product design'],
     url: 'https://gizatech.xyz/',
-    images: ['/images/works/nova-1.png', '/images/works/nova-2.png'],
-    accent: '#e8f0fe',
+    logo: '/images/works/nova-1.png',
+    images: ['/images/works/nova-2.png', '/images/works/nova-3.png'],
   },
   {
     id: 'meridian',
