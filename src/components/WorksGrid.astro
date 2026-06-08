@@ -1,0 +1,50 @@
+---
+import type { Work } from '../data/works';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  works: Work[];
+  locale: string;
+  visitLabel: string;
+}
+const { works, locale, visitLabel } = Astro.props;
+---
+
+<section class="works-section" id="works">
+  <div class="container">
+    <div class="works-grid">
+      {works.map((work, i) => (
+        <div class={`grid-item grid-item--${i % 2 === 0 ? 'left' : 'right'} reveal`}>
+          <ProjectCard work={work} locale={locale} visitLabel={visitLabel} />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .works-section {
+    padding-block: var(--space-xl);
+  }
+
+  .works-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg) var(--space-md);
+    align-items: start;
+  }
+
+  /* Stagger vertical rhythm */
+  .grid-item--right {
+    margin-top: var(--space-xl);
+  }
+
+  @media (max-width: 768px) {
+    .works-grid {
+      grid-template-columns: 1fr;
+    }
+    .grid-item--right {
+      margin-top: 0;
+    }
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+interface Props {
+  tagline: string;
+  email: string;
+  studioName: string;
+}
+const { tagline, email, studioName } = Astro.props;
+---
+
+<footer class="site-footer">
+  <div class="footer-top container">
+    <p class="footer-tagline">{tagline}</p>
+    <a href={`mailto:${email.toLowerCase()}`} class="footer-email uppercase">{email}</a>
+  </div>
+
+  <div class="footer-logotype" aria-hidden="true">
+    {studioName}
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--footer-bg);
+    color: var(--footer-fg);
+    padding-top: var(--space-lg);
+    position: relative;
+    overflow: hidden;
+    min-height: 50vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .footer-top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-tagline {
+    max-width: 38ch;
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    opacity: 0.9;
+  }
+
+  .footer-email {
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.1em;
+    opacity: 0.8;
+    border-bottom: 1px solid transparent;
+    transition: opacity var(--transition), border-color var(--transition);
+    width: fit-content;
+  }
+  .footer-email:hover {
+    opacity: 1;
+    border-color: var(--footer-fg);
+  }
+
+  .footer-logotype {
+    font-size: var(--font-size-logotype);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 0.85;
+    text-transform: uppercase;
+    color: var(--footer-fg);
+    opacity: 0.9;
+    padding-left: calc(var(--space-md) - 0.05em); /* optical alignment */
+    padding-bottom: 0;
+    margin-top: auto;
+    user-select: none;
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Hero from '../../components/Hero.astro';
+import WorksGrid from '../../components/WorksGrid.astro';
+import ProjectModal from '../../components/ProjectModal.astro';
+import SeeMoreCTA from '../../components/SeeMoreCTA.astro';
+import AboutSection from '../../components/AboutSection.astro';
+import Footer from '../../components/Footer.astro';
+import { useTranslations } from '../../i18n/utils';
+import { works } from '../../data/works';
+
+const locale = 'en';
+const t = useTranslations(locale);
+
+const origin = Astro.url.origin;
+const canonicalUrl = origin + '/en/';
+const alternateEs = origin + '/';
+---
+
+<Base
+  title={t('meta.title')}
+  description={t('meta.description')}
+  lang={locale}
+  canonicalUrl={canonicalUrl}
+  alternateEn={canonicalUrl}
+  alternateEs={alternateEs}
+>
+  <Header
+    studioName={t('header.studio')}
+    langSwitchLabel={t('lang.switch')}
+    langSwitchHref={t('lang.switchHref')}
+  />
+  <main>
+    <Hero
+      headline={t('hero.headline')}
+      email={t('hero.email')}
+      social={t('hero.social')}
+    />
+    <WorksGrid works={works} locale={locale} visitLabel={t('works.visitPage')} />
+    <SeeMoreCTA label={t('works.seeMore')} />
+    <AboutSection
+      prefix={t('about.prefix')}
+      rotatingWords={t('about.rotating')}
+      blurb={t('about.blurb')}
+      cta={t('about.cta')}
+      ctaLink={t('about.ctaLink')}
+    />
+  </main>
+  <Footer
+    tagline={t('footer.tagline')}
+    email={t('footer.email')}
+    studioName="Integy"
+  />
+  <ProjectModal
+    works={works}
+    locale={locale}
+    visitLabel={t('works.visitPage')}
+    closeLabel={t('works.close')}
+  />
+</Base>

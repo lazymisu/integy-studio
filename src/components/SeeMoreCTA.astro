@@ -1,0 +1,44 @@
+---
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<section class="see-more">
+  <div class="container">
+    <div class="see-more-inner reveal">
+      <hr class="rule" />
+      <a href="#works" class="see-more-label">{label}</a>
+      <hr class="rule" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .see-more {
+    padding-block: var(--space-lg);
+  }
+
+  .see-more-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .rule {
+    flex: 1;
+    border: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .see-more-label {
+    font-size: var(--font-size-sm);
+    color: var(--fg-muted);
+    white-space: nowrap;
+    transition: color var(--transition);
+  }
+  .see-more-label:hover {
+    color: var(--fg);
+  }
+</style>

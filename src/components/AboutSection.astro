@@ -1,0 +1,109 @@
+---
+interface Props {
+  prefix: string;
+  rotatingWords: readonly string[];
+  blurb: string;
+  cta: string;
+  ctaLink: string;
+}
+const { prefix, rotatingWords, blurb, cta, ctaLink } = Astro.props;
+---
+
+<section class="about-section">
+  <div class="container">
+    <div class="about-heading reveal">
+      <span class="about-prefix">{prefix}</span>
+      <span class="rotating-word" id="rotating-word" aria-live="polite">{rotatingWords[0]}</span>
+      <span class="sr-only">{rotatingWords.join(' / ')}</span>
+    </div>
+
+    <div class="about-body reveal">
+      <p class="about-blurb">{blurb}</p>
+      <p class="about-cta-text">
+        {cta}
+        <br />
+        <a href="mailto:hey@integy.studio" class="about-cta-link">{ctaLink} →</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ rotatingWords }}>
+  (function () {
+    var el = document.getElementById('rotating-word');
+    if (!el) return;
+    var idx = 0;
+    setInterval(function () {
+      el.classList.add('fade-out');
+      setTimeout(function () {
+        idx = (idx + 1) % rotatingWords.length;
+        el.textContent = rotatingWords[idx];
+        el.classList.remove('fade-out');
+      }, 300);
+    }, 2800);
+  })();
+</script>
+
+<style>
+  .about-section {
+    padding-block: var(--space-xl);
+  }
+
+  .about-heading {
+    font-size: clamp(2.5rem, 7vw, 6rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: var(--space-lg);
+    display: flex;
+    align-items: baseline;
+    gap: 0.25em;
+    flex-wrap: wrap;
+  }
+
+  .about-prefix {
+    color: var(--fg-muted);
+  }
+
+  .rotating-word {
+    font-style: italic;
+    color: var(--fg);
+    transition: opacity 0.3s ease;
+    display: inline-block;
+  }
+  .rotating-word.fade-out {
+    opacity: 0;
+  }
+
+  .about-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+    max-width: 900px;
+  }
+
+  .about-blurb {
+    font-size: var(--font-size-base);
+    line-height: 1.7;
+    color: var(--fg);
+  }
+
+  .about-cta-text {
+    font-size: var(--font-size-base);
+    line-height: 1.7;
+    color: var(--fg);
+  }
+
+  .about-cta-link {
+    color: var(--fg);
+    border-bottom: 1px solid var(--fg);
+    transition: opacity var(--transition);
+  }
+  .about-cta-link:hover { opacity: 0.6; }
+
+  @media (max-width: 600px) {
+    .about-body {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
