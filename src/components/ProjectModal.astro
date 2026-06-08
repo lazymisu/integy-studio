@@ -8,14 +8,24 @@ interface Props {
   closeLabel: string;
 }
 const { works, locale, visitLabel, closeLabel } = Astro.props;
+const isEn = locale === 'en';
 ---
 
 <dialog class="project-modal" id="project-modal" aria-modal="true">
 
-  <!-- Gallery: full-width, the dialog itself scrolls -->
-  <div class="modal-gallery" id="modal-gallery" role="list">
-    <!-- images injected by JS -->
-  </div>
+  <!-- One gallery per work, pre-rendered by Astro (JS only toggles .active) -->
+  {works.map((work) => (
+    <div class="modal-gallery" data-gallery={work.id} role="list">
+      {work.images.map((src) => (
+        <img
+          src={src}
+          alt={isEn ? work.title : work.titleEs}
+          loading="lazy"
+          role="listitem"
+        />
+      ))}
+    </div>
+  ))}
 
   <!-- Info panel: fixed overlay, left edge -->
   <div class="modal-panel" id="modal-panel">
@@ -47,7 +57,6 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
   var descEl = document.getElementById('modal-desc');
   var tagsEl = document.getElementById('modal-tags');
   var ctaEl = document.getElementById('modal-cta');
-  var galleryEl = document.getElementById('modal-gallery');
   var logoWrap = document.getElementById('modal-logo-wrap');
   var logoImg = document.getElementById('modal-logo-img');
   var FADE_MS = 220;
@@ -74,19 +83,13 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
     ctaEl.href = work.url || '#';
     ctaEl.style.display = work.url ? '' : 'none';
 
-    // Gallery — all images as a vertical 1:1 list
-    galleryEl.innerHTML = '';
-    (work.images || []).forEach(function (src) {
-      var img = document.createElement('img');
-      img.src = src;
-      img.alt = isEn ? work.title : work.titleEs;
-      img.loading = 'lazy';
-      img.setAttribute('role', 'listitem');
-      img.onerror = function () { this.style.display = 'none'; };
-      galleryEl.appendChild(img);
+    // Gallery — activate the pre-rendered gallery for this work
+    modal.querySelectorAll('.modal-gallery').forEach(function (g) {
+      g.classList.toggle('active', g.dataset.gallery === workId);
     });
 
     modal.showModal();
+    modal.scrollTop = 0;
     document.body.style.overflow = 'hidden';
   }
 
@@ -164,8 +167,12 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
     to   { opacity: 0; }
   }
 
-  /* ── Gallery: full width, images centered in the viewport ─────────── */
+  /* ── Gallery: hidden until .active, images centered in full viewport ── */
   .modal-gallery {
+    display: none;
+  }
+
+  .modal-gallery.active {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -176,7 +183,7 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
 
   .modal-gallery img {
     width: 640px;
-    max-width: 100vw;
+    max-width: calc(100vw - 2rem);
     aspect-ratio: 1 / 1;
     object-fit: cover;
     border-radius: 6px;
@@ -188,16 +195,11 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
     position: fixed;
     left: 0;
     top: 0;
-    bottom: 0;
     width: 280px;
     padding: 2.5rem 2rem;
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
-    overflow-y: auto;
-    background: linear-gradient(160deg, #2b2b2b 0%, #252525 100%);
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
-    z-index: 1;
   }
 
   .modal-logo-wrap {
@@ -252,15 +254,11 @@ const { works, locale, visitLabel, closeLabel } = Astro.props;
     position: fixed;
     right: 0;
     top: 0;
-    bottom: 0;
     width: 80px;
     display: flex;
     align-items: flex-start;
     justify-content: center;
     padding-top: 2.5rem;
-    background: linear-gradient(160deg, #252525 0%, #1a1a1a 100%);
-    border-left: 1px solid rgba(255, 255, 255, 0.06);
-    z-index: 1;
   }
 
   .modal-close {
