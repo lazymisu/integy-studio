@@ -1,13 +1,13 @@
 export const en = {
   'meta.title': 'Integy® — Independent design & engineering studio',
   'meta.description':
-    'Integy® is an independent design & engineering studio that specializes in creating identity systems and products that elevate your business and resonate with your audience.',
+    'Integy® is a design & engineering studio that takes your business into the digital world. We design and develop identity systems, products, and custom solutions that elevate your brand and resonate with your audience.',
 
   'header.studio': 'INTEGY STUDIO',
   'header.timezone': 'GMT-5',
 
   'hero.headline':
-    'Integy® is an independent design & engineering studio that specializes in creating identity systems and products that elevate your business and resonate with your audience.',
+    'Integy® takes your business into the digital world — we design and develop identity systems, products, and custom solutions that elevate your brand.',
   'hero.email': 'HEY@INTEGY.STUDIO',
   'hero.social': '@STUDIOINTEGY',
 
@@ -16,15 +16,13 @@ export const en = {
   'works.visitPage': 'Visit Page',
   'works.close': 'Close',
 
-  'about.rotating': ['Art', 'Design', 'Music', 'AI', 'SaaS'],
+  'about.rotating': ['Web Design', 'eCommerce', 'Apps', 'Branding', 'ERP & CRM'],
   'about.prefix': 'Integy',
   'about.blurb':
-    'Transforming visions into reality—it\'s what we do best. For over 15 years, we\'ve been the driving force behind startup success stories. Our expertise is vast and ever-evolving. We don\'t just keep up with change, we lead it.\nGot an idea? We\'ll turn it into action.\nReach out now. Let\'s build your future, together.',
-  'about.cta': 'Got an idea? We\'ll turn it into action.',
-  'about.ctaLink': 'Reach out now.',
+    'Turning visions into reality — it\'s what we do best. For over 10 years, we\'ve been the driving force behind the digital growth of startups and industry leaders.\n\nWe design, develop, and support custom solutions that open new channels for your business. Our expertise is vast and ever-evolving. We don\'t just keep up with change — we lead it.',
 
   'footer.tagline':
-    'We\'re the culinary masters of your digital kitchen specializing in design. Your vision, our expertise — let\'s cook up something incredible.',
+    'We take your business into the digital world, hand in hand. Your vision, our expertise — let\'s build something incredible together.',
   'footer.email': 'HEY@INTEGY.STUDIO',
 
   'lang.switch': 'ES',
