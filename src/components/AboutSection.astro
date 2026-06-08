@@ -13,7 +13,12 @@ const { prefix, rotatingWords, blurb, cta, ctaLink } = Astro.props;
   <div class="container">
     <div class="about-heading reveal">
       <span class="about-prefix">{prefix}</span>
-      <span class="rotating-word" id="rotating-word" aria-live="polite">{rotatingWords[0]}</span>
+      <span
+        class="rotating-word"
+        id="rotating-word"
+        aria-live="polite"
+        data-words={JSON.stringify(rotatingWords)}
+      >{rotatingWords[0]}</span>
       <span class="sr-only">{rotatingWords.join(' / ')}</span>
     </div>
 
@@ -28,16 +33,19 @@ const { prefix, rotatingWords, blurb, cta, ctaLink } = Astro.props;
   </div>
 </section>
 
-<script is:inline define:vars={{ rotatingWords }}>
+<script is:inline>
   (function () {
     var el = document.getElementById('rotating-word');
     if (!el) return;
+    var words;
+    try { words = JSON.parse(el.dataset.words || '[]'); } catch (_) { return; }
+    if (words.length < 2) return;
     var idx = 0;
     setInterval(function () {
       el.classList.add('fade-out');
       setTimeout(function () {
-        idx = (idx + 1) % rotatingWords.length;
-        el.textContent = rotatingWords[idx];
+        idx = (idx + 1) % words.length;
+        el.textContent = words[idx];
         el.classList.remove('fade-out');
       }, 300);
     }, 2800);
